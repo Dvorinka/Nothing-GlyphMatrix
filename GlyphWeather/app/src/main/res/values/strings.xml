@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">GlyphWeather</string>
+    <string name="toy_name">Weather</string>
+    <string name="toy_summary">Live local weather on the Glyph Matrix.</string>
+    <string name="open_toys_manager">Activate Glyph Toy</string>
+    <string name="toys_manager_unavailable">Could not open the Glyph Toys manager.</string>
+    <string name="hint">Install the toy, then open Nothing Settings &gt; Glyph Interface &gt; Glyph Toys to activate it.</string>
+
+    <string name="simulator_hint">Local simulator. The black square below is what the Glyph Matrix would display.</string>
+    <string name="save_location">Save location</string>
+    <string name="fetch_now">Fetch now</string>
+    <string name="latitude_hint">Latitude</string>
+    <string name="longitude_hint">Longitude</string>
+    <string name="location_saved">Location saved</string>
+    <string name="location_invalid">Please enter valid coordinates.</string>
+    <string name="weather_fetching">Fetching…</string>
+    <string name="matrix_size_25">Matrix: 25×25</string>
+    <string name="matrix_size_13">Matrix: 13×13</string>
+    <string name="unit_celsius">Unit: °C</string>
+    <string name="unit_fahrenheit">Unit: °F</string>
+    <string name="city_hint">Location label (optional)</string>
+    <string name="weather_error">Weather unavailable</string>
+    <string name="updated">Updated</string>
+</resources>

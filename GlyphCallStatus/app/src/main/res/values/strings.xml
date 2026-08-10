@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">Glyph Call Status</string>
+    <string name="toy_name">Call Status</string>
+    <string name="toy_summary">A calling phone animation that transitions to a BUSY sign.</string>
+    <string name="open_toys_manager">Activate Glyph Toy</string>
+    <string name="toys_manager_unavailable">Could not open the Glyph Toys manager.</string>
+    <string name="hint">Install the toy, then open Nothing Settings &gt; Glyph Interface &gt; Glyph Toys to activate it.</string>
+
+    <string name="simulator_hint">Local simulator. The black square below is what the Glyph Matrix would display.</string>
+    <string name="state_idle">Idle</string>
+    <string name="state_calling">Calling</string>
+    <string name="state_busy">Busy</string>
+    <string name="use_real_call_state">Using real call state</string>
+    <string name="use_simulation">Using simulation</string>
+    <string name="grant_permission">Grant phone state permission</string>
+    <string name="permission_rationale">Reading call state lets the toy switch between the calling phone and the BUSY sign automatically.</string>
+    <string name="permission_denied">Call-state permission was denied. The simulator still works, but the toy cannot react to real calls.</string>
+    <string name="matrix_size_25">Matrix: 25x25</string>
+    <string name="matrix_size_13">Matrix: 13x13</string>
+</resources>

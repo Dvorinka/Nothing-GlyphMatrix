@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">TD Boot</string>
+    <string name="toy_name">TD Boot</string>
+    <string name="toy_summary">A developer-style boot sequence with code rain, progress bar, and a pulsing TD logo.</string>
+    <string name="open_toys_manager">Activate Glyph Toy</string>
+    <string name="toys_manager_unavailable">Could not open the Glyph Toys manager.</string>
+    <string name="hint">Install the toy, then open Nothing Settings &gt; Glyph Interface &gt; Glyph Toys to activate it.</string>
+
+    <string name="simulator_hint">Local simulator showing the TD Boot sequence on a 25x25 or 13x13 matrix.</string>
+    <string name="scene_cursor">cursor</string>
+    <string name="scene_type_t">type T</string>
+    <string name="scene_type_d">type D</string>
+    <string name="scene_brackets">wrap {TD}</string>
+    <string name="scene_progress">loading</string>
+    <string name="scene_pulse">ready</string>
+    <string name="scene_fade">reboot</string>
+    <string name="btn_restart">Restart</string>
+    <string name="matrix_size_25">Matrix: 25x25</string>
+    <string name="matrix_size_13">Matrix: 13x13</string>
+</resources>

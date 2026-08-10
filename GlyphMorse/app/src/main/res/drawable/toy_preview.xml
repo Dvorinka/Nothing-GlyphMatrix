@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp"
+    android:height="100dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <path
+        android:fillColor="#000000"
+        android:pathData="M0,0h100v100h-100z" />
+    <!-- Dot -->
+    <path
+        android:fillColor="#FFC700"
+        android:pathData="M22,50 m-6,0 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0" />
+    <!-- Dash -->
+    <path
+        android:fillColor="#FFC700"
+        android:pathData="M42,47 h36 v6 h-36 z" />
+</vector>

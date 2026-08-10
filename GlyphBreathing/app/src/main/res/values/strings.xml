@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">GlyphBreathing</string>
+    <string name="toy_name">Breathe</string>
+    <string name="toy_summary">A calming breathing ring for the Glyph Matrix.</string>
+    <string name="open_toys_manager">Activate Glyph Toy</string>
+    <string name="toys_manager_unavailable">Could not open the Glyph Toys manager.</string>
+    <string name="hint">Install the toy, then open Nothing Settings &gt; Glyph Interface &gt; Glyph Toys to activate it.</string>
+
+    <string name="simulator_hint">Local simulator. Long-press the preview to toggle between 4-4 and 2-2 rhythm.</string>
+    <string name="matrix_size_25">Matrix: 25x25</string>
+    <string name="matrix_size_13">Matrix: 13x13</string>
+    <string name="phase_inhale">Inhale</string>
+    <string name="phase_exhale">Exhale</string>
+    <string name="rhythm_slow">Rhythm: 4-4</string>
+    <string name="rhythm_fast">Rhythm: 2-2</string>
+</resources>

@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">Dot Hub</string>
+    <string name="toy_name">Music Visualizer</string>
+    <string name="toy_summary">Your music, as a living dot-matrix light show. Three styles.</string>
+    <string name="open_toys_manager">Activate Glyph Toy</string>
+    <string name="toys_manager_unavailable">Could not open the Glyph Toys manager.</string>
+    <string name="hint">Install the toy, then open Nothing Settings &gt; Glyph Interface &gt; Glyph Toys to activate it.</string>
+
+    <string name="simulator_hint">Local simulator. Play music or switch to demo to see the matrix react.</string>
+    <string name="style_spectrum">Style: Spectrum</string>
+    <string name="style_wave">Style: Wave</string>
+    <string name="style_rain">Style: Rain</string>
+    <string name="source_playback">Source: real audio</string>
+    <string name="source_demo">Source: demo beat</string>
+    <string name="grant_permission">Grant audio permission</string>
+    <string name="permission_denied">Audio permission denied. The demo beat will be used.</string>
+    <string name="matrix_size_25">Matrix: 25x25</string>
+    <string name="matrix_size_13">Matrix: 13x13</string>
+</resources>

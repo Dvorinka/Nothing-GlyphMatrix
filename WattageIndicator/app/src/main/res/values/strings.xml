@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">Wattage Indicator</string>
+    <string name="toy_name">Wattage</string>
+    <string name="toy_summary">Live charging wattage on the Glyph Matrix.</string>
+    <string name="open_toys_manager">Activate Glyph Toy</string>
+    <string name="toys_manager_unavailable">Could not open the Glyph Toys manager.</string>
+    <string name="hint">Install the toy, then open Nothing Settings &gt; Glyph Interface &gt; Glyph Toys to activate it.</string>
+
+    <string name="simulator_hint">Local simulator. The black square below is what the Glyph Matrix would display.</string>
+    <string name="simulator_slider_hint">Drag the slider to simulate different charging wattages.</string>
+    <string name="use_simulation">Using simulation</string>
+    <string name="use_real_battery">Using real battery</string>
+    <string name="matrix_size_25">Matrix: 25x25</string>
+    <string name="matrix_size_13">Matrix: 13x13</string>
+</resources>

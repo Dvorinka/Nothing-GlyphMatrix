@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">GlyphEyes</string>
+    <string name="toy_name">Eyes</string>
+    <string name="toy_summary">Playful cartoon eyes that look left, right, and blink.</string>
+    <string name="open_toys_manager">Activate Glyph Toy</string>
+    <string name="toys_manager_unavailable">Could not open the Glyph Toys manager.</string>
+    <string name="hint">Install the toy, then open Nothing Settings &gt; Glyph Interface &gt; Glyph Toys to activate it.</string>
+
+    <string name="simulator_hint">Local simulator. The black square below is what the Glyph Matrix would display.</string>
+    <string name="look_left">Looking left</string>
+    <string name="look_center">Looking center</string>
+    <string name="look_right">Looking right</string>
+    <string name="blink">Blinking</string>
+    <string name="btn_blink">Blink</string>
+    <string name="matrix_size_25">Matrix: 25x25</string>
+    <string name="matrix_size_13">Matrix: 13x13</string>
+</resources>

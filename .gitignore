@@ -1,0 +1,35 @@
+# OS / Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+
+# Gradle
+.gradle/
+build/
+*/build/
+gradle/gradle-daemon-jvm.properties
+*/gradle/gradle-daemon-jvm.properties
+!gradle/wrapper/gradle-wrapper.jar
+!gradle/wrapper/gradle-wrapper.properties
+
+# Android
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+obj/
+
+# Screenshots / previews / design assets at repo root
+/*.png
+/*.jpg
+/*.jpeg
+/*.gif
+/*.webp
+preview/

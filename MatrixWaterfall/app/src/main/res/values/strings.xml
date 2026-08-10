@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">Matrix Waterfall</string>
+    <string name="toy_name">Waterfall</string>
+    <string name="toy_summary">Matrix-style digital rain on the Glyph Matrix.</string>
+    <string name="open_toys_manager">Activate Glyph Toy</string>
+    <string name="toys_manager_unavailable">Could not open the Glyph Toys manager.</string>
+    <string name="hint">Install the toy, then open Nothing Settings &gt; Glyph Interface &gt; Glyph Toys to activate it.</string>
+
+    <string name="simulator_hint">Local simulator. The black square below is what the Glyph Matrix would display.</string>
+    <string name="density_label">Density: %1$s</string>
+    <string name="density_button">Density: %1$s</string>
+    <string name="matrix_size_25">Matrix: 25x25</string>
+    <string name="matrix_size_13">Matrix: 13x13</string>
+    <string name="long_press_hint">Long press the preview or the Glyph button to change density.</string>
+</resources>

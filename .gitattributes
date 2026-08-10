@@ -1,0 +1,17 @@
+# Auto-detect text files and keep LF in both repo and working tree
+* text=auto eol=lf
+
+# Gradle wrapper script must use LF
+gradlew text eol=lf
+*.sh text eol=lf
+
+# Binary files
+*.jar binary
+*.aar binary
+*.so binary
+*.apk binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary

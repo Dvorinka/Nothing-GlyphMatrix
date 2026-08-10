@@ -1,0 +1,10 @@
+<resources>
+    <style name="Theme.GlyphWeather" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/glyph_yellow</item>
+        <item name="colorPrimaryDark">@color/glyph_bg</item>
+        <item name="colorAccent">@color/glyph_yellow</item>
+        <item name="android:statusBarColor">@color/glyph_bg</item>
+        <item name="android:navigationBarColor">@color/glyph_bg</item>
+        <item name="android:windowBackground">@color/glyph_bg</item>
+    </style>
+</resources>
