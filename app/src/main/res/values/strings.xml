@@ -1,0 +1,128 @@
+<resources>
+    <!-- App -->
+    <string name="app_name">Nothing Glyph</string>
+    <string name="launcher_subtitle">10 Glyph Toys for Nothing Phone</string>
+
+    <!-- Shared strings -->
+    <string name="open_toys_manager">Activate Glyph Toys</string>
+    <string name="toys_manager_unavailable">Could not open the Glyph Toys manager.</string>
+    <string name="hint">Install the app, then open Nothing Settings &gt; Glyph Interface &gt; Glyph Toys to activate any toy.</string>
+    <string name="matrix_size_25">Matrix: 25x25</string>
+    <string name="matrix_size_13">Matrix: 13x13</string>
+
+    <!-- Toy names (for manifest metadata) -->
+    <string name="toy_name_wattage">Wattage</string>
+    <string name="toy_name_callstatus">Call Status</string>
+    <string name="toy_name_music">Music Visualizer</string>
+    <string name="toy_name_eyes">Eyes</string>
+    <string name="toy_name_tdboot">TD Boot</string>
+    <string name="toy_name_weather">Weather</string>
+    <string name="toy_name_morse">Morse</string>
+    <string name="toy_name_breathing">Breathe</string>
+    <string name="toy_name_waterfall">Waterfall</string>
+    <string name="toy_name_stocks">Stocks</string>
+
+    <!-- Toy summaries (for manifest metadata) -->
+    <string name="toy_summary_wattage">Live charging wattage on the Glyph Matrix.</string>
+    <string name="toy_summary_callstatus">A calling phone animation that transitions to a BUSY sign.</string>
+    <string name="toy_summary_music">Your music, as a living dot-matrix light show. Three styles.</string>
+    <string name="toy_summary_eyes">Playful cartoon eyes that look left, right, and blink.</string>
+    <string name="toy_summary_tdboot">A developer-style boot sequence with code rain, progress bar, and a pulsing TD logo.</string>
+    <string name="toy_summary_weather">Live local weather on the Glyph Matrix.</string>
+    <string name="toy_summary_morse">Flashes a short text message in Morse code on the Glyph Matrix.</string>
+    <string name="toy_summary_breathing">A calming breathing ring for the Glyph Matrix.</string>
+    <string name="toy_summary_waterfall">Matrix-style digital rain on the Glyph Matrix.</string>
+    <string name="toy_summary_stocks">Top 10 stock tickers with live prices on the Glyph Matrix.</string>
+
+    <!-- Wattage -->
+    <string name="wattage_simulator_hint">Local simulator. The black square below is what the Glyph Matrix would display.</string>
+    <string name="wattage_slider_hint">Drag the slider to simulate different charging wattages.</string>
+    <string name="wattage_use_simulation">Using simulation</string>
+    <string name="wattage_use_real_battery">Using real battery</string>
+
+    <!-- Call Status -->
+    <string name="callstatus_simulator_hint">Local simulator. The black square below is what the Glyph Matrix would display.</string>
+    <string name="callstatus_state_idle">Idle</string>
+    <string name="callstatus_state_calling">Calling</string>
+    <string name="callstatus_state_busy">Busy</string>
+    <string name="callstatus_use_real_call_state">Using real call state</string>
+    <string name="callstatus_use_simulation">Using simulation</string>
+    <string name="callstatus_grant_permission">Grant phone state permission</string>
+    <string name="callstatus_permission_rationale">Reading call state lets the toy switch between the calling phone and the BUSY sign automatically.</string>
+    <string name="callstatus_permission_denied">Call-state permission was denied. The simulator still works, but the toy cannot react to real calls.</string>
+
+    <!-- Music Visualizer -->
+    <string name="music_simulator_hint">Local simulator. Play music or switch to demo to see the matrix react.</string>
+    <string name="music_style_spectrum">Style: Spectrum</string>
+    <string name="music_style_wave">Style: Wave</string>
+    <string name="music_style_rain">Style: Rain</string>
+    <string name="music_source_playback">Source: real audio</string>
+    <string name="music_source_demo">Source: demo beat</string>
+    <string name="music_grant_permission">Grant audio permission</string>
+    <string name="music_permission_denied">Audio permission denied. The demo beat will be used.</string>
+
+    <!-- Eyes -->
+    <string name="eyes_simulator_hint">Local simulator. The black square below is what the Glyph Matrix would display.</string>
+    <string name="eyes_look_left">Looking left</string>
+    <string name="eyes_look_center">Looking center</string>
+    <string name="eyes_look_right">Looking right</string>
+    <string name="eyes_blink">Blinking</string>
+    <string name="eyes_btn_blink">Blink</string>
+
+    <!-- TD Boot -->
+    <string name="tdboot_simulator_hint">Local simulator showing the TD Boot sequence on a 25x25 or 13x13 matrix.</string>
+    <string name="tdboot_scene_cursor">cursor</string>
+    <string name="tdboot_scene_type_t">type T</string>
+    <string name="tdboot_scene_type_d">type D</string>
+    <string name="tdboot_scene_brackets">wrap {TD}</string>
+    <string name="tdboot_scene_progress">loading</string>
+    <string name="tdboot_scene_pulse">ready</string>
+    <string name="tdboot_scene_fade">reboot</string>
+    <string name="tdboot_btn_restart">Restart</string>
+
+    <!-- Weather -->
+    <string name="weather_simulator_hint">Local simulator. The black square below is what the Glyph Matrix would display.</string>
+    <string name="weather_save_location">Save location</string>
+    <string name="weather_fetch_now">Fetch now</string>
+    <string name="weather_latitude_hint">Latitude</string>
+    <string name="weather_longitude_hint">Longitude</string>
+    <string name="weather_location_saved">Location saved</string>
+    <string name="weather_location_invalid">Please enter valid coordinates.</string>
+    <string name="weather_fetching">Fetching…</string>
+    <string name="weather_unit_celsius">Unit: °C</string>
+    <string name="weather_unit_fahrenheit">Unit: °F</string>
+    <string name="weather_city_hint">Location label (optional)</string>
+    <string name="weather_error">Weather unavailable</string>
+    <string name="weather_updated">Updated</string>
+
+    <!-- Morse -->
+    <string name="morse_simulator_hint">Local simulator. The black square below shows what the Glyph Matrix would display.</string>
+    <string name="morse_message_hint">Message to flash</string>
+    <string name="morse_speed_fast">Speed: fast</string>
+    <string name="morse_speed_slow">Speed: slow</string>
+    <string name="morse_play">Play</string>
+    <string name="morse_pause">Pause</string>
+    <string name="morse_symbol_dot">dot</string>
+    <string name="morse_symbol_dash">dash</string>
+    <string name="morse_symbol_blank">gap</string>
+
+    <!-- Breathing -->
+    <string name="breathing_simulator_hint">Local simulator. Long-press the preview to toggle between 4-4 and 2-2 rhythm.</string>
+    <string name="breathing_phase_inhale">Inhale</string>
+    <string name="breathing_phase_exhale">Exhale</string>
+    <string name="breathing_rhythm_slow">Rhythm: 4-4</string>
+    <string name="breathing_rhythm_fast">Rhythm: 2-2</string>
+
+    <!-- Waterfall -->
+    <string name="waterfall_simulator_hint">Local simulator. The black square below is what the Glyph Matrix would display.</string>
+    <string name="waterfall_density_label">Density: %1$s</string>
+    <string name="waterfall_density_button">Density: %1$s</string>
+    <string name="waterfall_long_press_hint">Long press the preview or the Glyph button to change density.</string>
+
+    <!-- Stocks -->
+    <string name="stocks_simulator_hint">Local simulator. The black square below is what the Glyph Matrix would display.</string>
+    <string name="stocks_fetching">Fetching stock data…</string>
+    <string name="stocks_error">Stock data unavailable</string>
+    <string name="stocks_updated">Updated</string>
+    <string name="stocks_refresh">Refresh</string>
+</resources>

@@ -1,3 +1,3 @@
 plugins {
-    base
+    id("com.android.application") version "8.10.1" apply false
 }

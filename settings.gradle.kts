@@ -1,11 +1,21 @@
-rootProject.name = "Nothing-GlyphMatrix"
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+plugins {
+    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+}
 
-includeBuild("WattageIndicator")
-includeBuild("GlyphCallStatus")
-includeBuild("MusicVisualizer")
-includeBuild("GlyphEyes")
-includeBuild("TDBoot")
-includeBuild("GlyphWeather")
-includeBuild("GlyphMorse")
-includeBuild("GlyphBreathing")
-includeBuild("MatrixWaterfall")
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = "Nothing-Glyph"
+include(":app")
