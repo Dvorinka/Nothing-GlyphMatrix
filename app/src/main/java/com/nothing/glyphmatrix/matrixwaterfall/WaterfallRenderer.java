@@ -88,8 +88,7 @@ public class WaterfallRenderer {
                 if (py < 0 || py >= mSize) continue;
 
                 float t = i / (float) drop.length;
-                float curve = (1f - t);
-                curve *= curve; // quadratic: bright near head, sharp tail falloff
+                float curve = (1f - t * t); // gentle near head, sharp at tail
                 int b = endB + (int) ((startB - endB) * curve);
                 paint.setColor(Color.argb(255, b, b, b));
                 canvas.drawRect(drop.x, py, drop.x + 1, py + 1, paint);

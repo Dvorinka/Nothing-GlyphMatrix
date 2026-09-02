@@ -11,8 +11,9 @@ import java.util.Locale;
  * Renders a wattage value as a square dot-matrix bitmap that fits the target
  * Glyph Matrix size (25x25 for Phone (3), 13x13 for Phone (4a) Pro).
  *
- * Layout: number on the top left, small lightning bolt to the right of the
- * number, and a small "W" centered underneath the number.
+ * Layout: lightning bolt on the left, number on the right, and a small "W"
+ * centered underneath the number (25x25 only; 13x13 uses a compact bolt
+ * without the "W" to fit the smaller matrix).
  *
  * The lightning bolt animates by painting out from top to bottom, then
  * painting back in. The number and the "W" are always solid.
@@ -67,6 +68,17 @@ public class WattageRenderer {
     private static final int LIGHTNING_W = 7;
     private static final int LIGHTNING_H = 11;
 
+    // Compact 3x5 lightning bolt for small (13x13) matrices.
+    private static final int[][] COMPACT_BOLT = {
+            {0, 1, 1},
+            {1, 1, 0},
+            {1, 1, 1},
+            {0, 1, 1},
+            {0, 0, 1},
+    };
+    private static final int COMPACT_BOLT_W = 3;
+    private static final int COMPACT_BOLT_H = 5;
+
     // One blank pixel column between the number and the lightning, and between rows.
     private static final int GAP_CELLS = 1;
 
@@ -96,21 +108,6 @@ public class WattageRenderer {
         String number = formatWatts(watts, size);
         int digitCount = number.length();
 
-        // Layout: lightning bolt on the left (big, recognizable), number + W
-        // on the right. The bolt is the tallest element and drives the scale.
-        int numberWidthCells = digitCount * CHAR_W + (digitCount - 1) * DIGIT_GAP;
-        int totalWidthCells = LIGHTNING_W + GAP_CELLS + numberWidthCells;
-        int totalHeightCells = LIGHTNING_H + GAP_CELLS + W_H;
-
-        int maxScaleW = totalWidthCells > 0 ? size / totalWidthCells : 1;
-        int maxScaleH = totalHeightCells > 0 ? size / totalHeightCells : 1;
-        int scale = Math.max(1, Math.min(maxScaleW, maxScaleH));
-
-        int totalW = totalWidthCells * scale;
-        int totalH = totalHeightCells * scale;
-        int startX = (size - totalW) / 2;
-        int startY = (size - totalH) / 2;
-
         int b = Math.max(0, Math.min(255, brightness));
         Paint paint = new Paint();
         paint.setAntiAlias(false);
@@ -118,10 +115,64 @@ public class WattageRenderer {
         paint.setFilterBitmap(false);
         paint.setColor(Color.argb(255, b, b, b));
 
+        if (size < 25) {
+            renderCompact(canvas, paint, number, digitCount, size);
+        } else {
+            renderFull(canvas, paint, number, digitCount, size);
+        }
+
+        return bitmap;
+    }
+
+    public Bitmap renderWattage(double watts, int size) {
+        return renderWattage(watts, size, 255);
+    }
+
+    /**
+     * Compact layout for 13x13: small bolt + number, no "W" unit.
+     */
+    private void renderCompact(Canvas canvas, Paint paint, String number, int digitCount, int size) {
+        int numberWidthCells = digitCount * CHAR_W + (digitCount - 1) * DIGIT_GAP;
+        int totalWidthCells = COMPACT_BOLT_W + GAP_CELLS + numberWidthCells;
+        int totalHeightCells = Math.max(COMPACT_BOLT_H, CHAR_H);
+
+        int scale = Math.max(1, Math.min(size / totalWidthCells, size / totalHeightCells));
+        int totalW = totalWidthCells * scale;
+        int totalH = totalHeightCells * scale;
+        int startX = (size - totalW) / 2;
+        int startY = (size - totalH) / 2;
+
+        // Draw compact bolt on the left.
+        drawCompactBolt(canvas, paint, startX, startY, scale);
+
+        // Draw number to the right of bolt, vertically centered.
+        int numberX = startX + (COMPACT_BOLT_W + GAP_CELLS) * scale;
+        int numberY = startY + (totalHeightCells - CHAR_H) / 2 * scale;
+        int x = numberX;
+        for (char c : number.toCharArray()) {
+            if (c >= '0' && c <= '9') {
+                drawDigit(canvas, paint, c - '0', x, numberY, scale);
+                x += (CHAR_W + DIGIT_GAP) * scale;
+            }
+        }
+    }
+
+    /**
+     * Full layout for 25x25: large bolt + number + "W" unit underneath.
+     */
+    private void renderFull(Canvas canvas, Paint paint, String number, int digitCount, int size) {
+        int numberWidthCells = digitCount * CHAR_W + (digitCount - 1) * DIGIT_GAP;
+        int totalWidthCells = LIGHTNING_W + GAP_CELLS + numberWidthCells;
+        int totalHeightCells = LIGHTNING_H + GAP_CELLS + W_H;
+
+        int scale = Math.max(1, Math.min(size / totalWidthCells, size / totalHeightCells));
+        int totalW = totalWidthCells * scale;
+        int totalH = totalHeightCells * scale;
+        int startX = (size - totalW) / 2;
+        int startY = (size - totalH) / 2;
+
         // Draw the lightning bolt on the left, vertically centered in the full layout.
-        int lightningX = startX;
-        int lightningY = startY;
-        drawLightning(canvas, paint, lightningX, lightningY, scale);
+        drawLightning(canvas, paint, startX, startY, scale);
 
         // Draw the number to the right of the bolt, vertically centered with the bolt.
         int numberX = startX + (LIGHTNING_W + GAP_CELLS) * scale;
@@ -134,17 +185,11 @@ public class WattageRenderer {
             }
         }
 
-        // Center the small "W" underneath the number.
-        int wX = numberX + (numberWidthCells * scale - W_W * scale) / 2;
-        if (wX < numberX) wX = numberX;
+        // Center the small "W" underneath the number, clamped to bitmap bounds.
+        int wX = Math.max(0, Math.min(size - W_W * scale,
+                numberX + (numberWidthCells * scale - W_W * scale) / 2));
         int wY = startY + (LIGHTNING_H + GAP_CELLS) * scale;
         drawW(canvas, paint, wX, wY, scale);
-
-        return bitmap;
-    }
-
-    public Bitmap renderWattage(double watts, int size) {
-        return renderWattage(watts, size, 255);
     }
 
     private String formatWatts(double watts, int size) {
@@ -176,6 +221,30 @@ public class WattageRenderer {
         for (int row = 0; row < W_PATTERN.length; row++) {
             for (int col = 0; col < W_PATTERN[row].length; col++) {
                 if (W_PATTERN[row][col] == 1) {
+                    canvas.drawRect(
+                            x + col * scale,
+                            y + row * scale,
+                            x + (col + 1) * scale,
+                            y + (row + 1) * scale,
+                            paint
+                    );
+                }
+            }
+        }
+    }
+
+    private void drawCompactBolt(Canvas canvas, Paint paint, int x, int y, int scale) {
+        int rowsToShow;
+        if (mLightningFrame < 3) {
+            rowsToShow = (mLightningFrame + 1) * 2;
+            if (rowsToShow > COMPACT_BOLT_H) rowsToShow = COMPACT_BOLT_H;
+        } else {
+            rowsToShow = COMPACT_BOLT_H;
+        }
+        for (int row = 0; row < rowsToShow; row++) {
+            int[] patternRow = COMPACT_BOLT[row];
+            for (int col = 0; col < patternRow.length; col++) {
+                if (patternRow[col] == 1) {
                     canvas.drawRect(
                             x + col * scale,
                             y + row * scale,

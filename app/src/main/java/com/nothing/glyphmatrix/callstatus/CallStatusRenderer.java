@@ -65,7 +65,24 @@ public class CallStatusRenderer {
      * Render the IDLE scene: just the solid phone handset, centered.
      */
     public Bitmap renderIdle(int size, int brightness) {
-        return renderCalling(0, size, brightness);
+        Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bitmap);
+        canvas.drawColor(0xFF000000);
+
+        int b = Math.max(0, Math.min(255, brightness));
+        Paint paint = new Paint();
+        paint.setAntiAlias(false);
+        paint.setDither(false);
+        paint.setFilterBitmap(false);
+
+        int scale = size >= 25 ? 2 : 1;
+        int phoneW = PHONE_W * scale;
+        int phoneH = PHONE_H * scale;
+        int phoneX = (size - phoneW) / 2;
+        int phoneY = (size - phoneH) / 2;
+
+        drawPattern(canvas, paint, PHONE, phoneX, phoneY, scale, b);
+        return bitmap;
     }
 
     /**
@@ -112,25 +129,19 @@ public class CallStatusRenderer {
     private void drawRadiatingWaves(Canvas canvas, Paint paint, int frame,
                                     int startX, int phoneY, int phoneH,
                                     int size, int scale, int brightness) {
-        // Choose how many arc slots fit to the right of the handset.
-        int arcW = ARC_W * scale;
+        // Use a smaller arc scale so multiple arcs fit even on 25x25.
+        int arcScale = (scale >= 2) ? 1 : 1;
+        int arcW = ARC_W * arcScale;
+        int arcH = ARC_H * arcScale;
         int avail = size - startX;
-        int numArcs;
-        if (scale >= 2) {
-            numArcs = 3;
-        } else {
-            numArcs = 2;
-        }
-        // Guard: never draw more arcs than actually fit.
-        int maxFit = avail / (arcW + scale);
+        int numArcs = 3;
+        int gap = 1; // 1px gap between arcs
+        int maxFit = avail / (arcW + gap);
         if (numArcs > maxFit) numArcs = maxFit;
         if (numArcs < 1) return;
 
-        // Evenly space the arc slots across the available region.
-        int totalArcsW = numArcs * arcW + (numArcs - 1) * scale;
-        int regionX = startX + scale; // one blank cell next to the handset
-        int step = numArcs > 1 ? (avail - scale - arcW) / (numArcs - 1) : 0;
-        if (step < arcW + scale) step = arcW + scale;
+        int regionX = startX + 1;
+        int step = arcW + gap;
 
         int pulse = (frame - 1) % numArcs;
 
@@ -143,7 +154,7 @@ public class CallStatusRenderer {
             if (i == pulse) {
                 level = brightness;
             } else {
-                int behind = (pulse - i + numArcs) % numArcs; // arcs the pulse has passed
+                int behind = (pulse - i + numArcs) % numArcs;
                 if (behind == 1) {
                     level = (brightness * 45) / 100;
                 } else if (behind == 2) {
@@ -154,8 +165,8 @@ public class CallStatusRenderer {
             }
             if (level <= 0) continue;
 
-            drawPattern(canvas, paint, ARC, x, phoneY + (phoneH - ARC_H * scale) / 2,
-                    scale, level);
+            drawPattern(canvas, paint, ARC, x, phoneY + (phoneH - arcH) / 2,
+                    arcScale, level);
         }
     }
 
@@ -181,9 +192,10 @@ public class CallStatusRenderer {
         int count = Math.max(1, Math.min(4, lettersShown));
 
         if (size >= 25) {
-            // One row: B U S Y, no gaps, scale 2 (bold and centered).
+            // One row: B U S Y with 1px gaps, scale 2 (bold and centered).
             int scale = 2;
-            int totalW = count * CHAR_W * scale;
+            int gap = 1;
+            int totalW = count * CHAR_W * scale + (count - 1) * gap;
             int totalH = CHAR_H * scale;
             int startX = (size - totalW) / 2;
             int startY = (size - totalH) / 2;
@@ -191,7 +203,7 @@ public class CallStatusRenderer {
             int x = startX;
             for (int i = 0; i < count; i++) {
                 drawLetter(canvas, paint, LETTERS[i], x, startY, scale);
-                x += CHAR_W * scale;
+                x += CHAR_W * scale + gap;
             }
         } else {
             // 13x13: 2x2 grid at scale 1 when all 4 letters are shown.

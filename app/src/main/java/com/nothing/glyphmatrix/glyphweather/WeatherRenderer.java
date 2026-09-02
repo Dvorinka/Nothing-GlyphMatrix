@@ -205,11 +205,11 @@ public class WeatherRenderer {
         drawWeatherIcon(canvas, paint, data.weatherCode, iconX0, iconY0, size);
 
         String number = formatTemperature(data.temperature);
-        int scale = 2;
+        int scale = number.length() >= 3 ? 1 : 2;
         int numberW = number.length() * CHAR_W * scale + (number.length() - 1) * DIGIT_GAP * scale;
         int tempY = 14;
-        int unitW = (CHAR_W + DIGIT_GAP) * scale;
-        int startX = (size - (numberW + unitW)) / 2;
+        int unitW = CHAR_W; // unit is always drawn at scale 1
+        int startX = (size - (numberW + DIGIT_GAP * scale + unitW)) / 2;
         int x = startX;
         for (char c : number.toCharArray()) {
             int index = charToDigitIndex(c);
@@ -219,7 +219,8 @@ public class WeatherRenderer {
             }
         }
         int[][] unit = mUnitCelsius ? LETTER_C : LETTER_F;
-        drawPatternMatrix(canvas, paint, unit, x, tempY + ((CHAR_H * scale - CHAR_H) / 2), 1);
+        drawPatternMatrix(canvas, paint, unit, x + DIGIT_GAP * scale,
+                tempY + (CHAR_H * scale - CHAR_H) / 2, 1);
     }
 
     /** Page 1: humidity drop icon (top) + percentage (bottom). */
@@ -229,9 +230,9 @@ public class WeatherRenderer {
 
         int humidity = data.humidity;
         String num = String.valueOf(humidity);
-        int scale = 2;
+        int scale = num.length() >= 3 ? 1 : 2;
         int numW = num.length() * CHAR_W * scale + (num.length() - 1) * DIGIT_GAP * scale;
-        int pctW = 5 * 1; // % at 1x
+        int pctW = 5; // % at 1x
         int totalW = numW + DIGIT_GAP * scale + pctW;
         int startX = (size - totalW) / 2;
         int y = 14;
@@ -274,7 +275,7 @@ public class WeatherRenderer {
 
         String num = String.valueOf(Math.round(data.uvIndexMax));
         int scale = 2;
-        int numW = num.length() * CHAR_W * scale;
+        int numW = num.length() * CHAR_W * scale + (num.length() - 1) * DIGIT_GAP * scale;
         int startX = (size - numW) / 2;
         int y = 14;
         int x = startX;
@@ -292,25 +293,34 @@ public class WeatherRenderer {
         // Sun horizon icon centered top.
         drawSunHorizonIcon(canvas, paint, (size - ICON_W) / 2, 1, size);
 
-        // Show sunrise time on the left, sunset on the right, at 1x scale.
+        // Stack sunrise and sunset vertically at 1x scale.
         String sunrise = formatTimeShort(data.sunrise);
         String sunset = formatTimeShort(data.sunset);
 
-        int srW = sunrise.length() * CHAR_W + (sunrise.length() - 1) * DIGIT_GAP;
-        int ssW = sunset.length() * CHAR_W + (sunset.length() - 1) * DIGIT_GAP;
-        // Colon width is included in the string length calculation.
-        int gap = 3;
-        int totalW = srW + gap + ssW;
-        int startX = (size - totalW) / 2;
-        int y = 16;
+        int srW = timeStringWidth(sunrise, 1);
+        int ssW = timeStringWidth(sunset, 1);
+        int lineH = CHAR_H + 1;
+        int y1 = 13;
+        int y2 = y1 + lineH;
 
-        int x = startX;
-        x = drawTimeString(canvas, paint, sunrise, x, y, 1);
+        drawTimeString(canvas, paint, sunrise, (size - srW) / 2, y1, 1);
+        drawTimeString(canvas, paint, sunset, (size - ssW) / 2, y2, 1);
+    }
 
-        // Gap between sunrise and sunset.
-        x += gap;
-
-        drawTimeString(canvas, paint, sunset, x, y, 1);
+    /** Compute the rendered width of a time string at given scale. */
+    private int timeStringWidth(String time, int scale) {
+        int w = 0;
+        for (int i = 0; i < time.length(); i++) {
+            char c = time.charAt(i);
+            if (c == ':') {
+                w += 3 * scale;
+            } else if (c >= '0' && c <= '9') {
+                w += (CHAR_W + DIGIT_GAP) * scale;
+            }
+        }
+        // Remove trailing gap.
+        if (w > 0) w -= DIGIT_GAP * scale;
+        return w;
     }
 
     // ----- Page indicator dots -----
@@ -320,7 +330,7 @@ public class WeatherRenderer {
         int gap = 1;
         int totalW = PAGE_COUNT * dotSize + (PAGE_COUNT - 1) * gap;
         int x = (size - totalW) / 2;
-        int y = size - 2;
+        int y = size - 1;
         for (int i = 0; i < PAGE_COUNT; i++) {
             int level = (i == mPage) ? b : (b * 25 / 100);
             Paint p = new Paint();
@@ -377,7 +387,7 @@ public class WeatherRenderer {
     private void drawPartlyCloudy(Canvas canvas, Paint paint, int x0, int y0, int size) {
         long t = System.currentTimeMillis();
         float progress = (t % 6000L) / 6000f;
-        int drift = (int) Math.round(1.5 * Math.sin(progress * 2 * Math.PI));
+        int drift = size <= 13 ? 0 : (int) Math.round(1.5 * Math.sin(progress * 2 * Math.PI));
         int scx = 3, scy = 3;
         fillCircle(canvas, paint, x0 + scx, y0 + scy, 1, size);
         plot(canvas, paint, x0 + scx - 2, y0 + scy, size);
@@ -390,12 +400,13 @@ public class WeatherRenderer {
     private void drawCloud(Canvas canvas, Paint paint, int x0, int y0, int size, float intensity) {
         long t = System.currentTimeMillis();
         float progress = (t % 6000L) / 6000f;
-        int drift = (int) Math.round(1.5 * Math.sin(progress * 2 * Math.PI));
+        int drift = size <= 13 ? 0 : (int) Math.round(1.5 * Math.sin(progress * 2 * Math.PI));
         drawCloudBody(canvas, paint, x0 + drift, y0, size, intensity);
     }
 
     private void drawCloudBody(Canvas canvas, Paint paint, int x0, int y0, int size, float intensity) {
-        int b = Math.max(0, Math.min(255, (int) (255 * intensity)));
+        int base = Color.red(paint.getColor());
+        int b = Math.max(0, Math.min(255, (int) (base * intensity)));
         Paint p = new Paint();
         p.setAntiAlias(false);
         p.setFilterBitmap(false);
@@ -487,7 +498,8 @@ public class WeatherRenderer {
 
     /** Water drop icon for humidity page. */
     private void drawDropIcon(Canvas canvas, Paint paint, int x0, int y0, int size) {
-        // Teardrop shape: pointed top, round bottom.
+        // Teardrop shape: pointed top, round bottom. Offset by 2 to center the tip.
+        x0 += 2;
         int[][] drop = {
                 {0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0},
                 {0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0},
@@ -560,9 +572,11 @@ public class WeatherRenderer {
         double base = progress * 2 * Math.PI;
         for (int i = 0; i < 5; i++) {
             double theta = base + i * (Math.PI / 4) - Math.PI / 2;
-            int rx = (int) Math.round(cx + 4 * Math.cos(theta));
-            int ry = (int) Math.round(cy + 4 * Math.sin(theta));
-            if (ry < 0) plot(canvas, paint, x0 + rx, y0 + cy + ry, size);
+            int dx = (int) Math.round(4 * Math.cos(theta));
+            int dy = (int) Math.round(4 * Math.sin(theta));
+            if (dy < 0) {
+                plot(canvas, paint, x0 + cx + dx, y0 + cy + dy, size);
+            }
         }
     }
 
@@ -588,11 +602,13 @@ public class WeatherRenderer {
         int y0 = (size - ICON_H) / 2;
         drawCloudBody(canvas, paint, x0, y0, size, 0.7f);
         int exX = size / 2;
-        int exY = y0 + 9;
+        int exY = y0 + 11;
         for (int i = 0; i < 3; i++) {
             plot(canvas, paint, exX, exY - i, size);
         }
-        plot(canvas, paint, exX, exY + 1, size);
+        if (exY + 1 < size) {
+            plot(canvas, paint, exX, exY + 1, size);
+        }
     }
 
     // ----- Drawing helpers -----
@@ -614,7 +630,8 @@ public class WeatherRenderer {
 
     private void plotDim(Canvas canvas, Paint paint, int x, int y, int size, float intensity) {
         if (x < 0 || y < 0 || x >= size || y >= size) return;
-        int b = Math.max(0, Math.min(255, (int) (255 * intensity)));
+        int base = Color.red(paint.getColor());
+        int b = Math.max(0, Math.min(255, (int) (base * intensity)));
         Paint p = new Paint();
         p.setAntiAlias(false);
         p.setFilterBitmap(false);

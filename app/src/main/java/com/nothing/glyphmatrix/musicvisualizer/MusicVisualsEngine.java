@@ -97,17 +97,19 @@ public class MusicVisualsEngine {
     private void renderSpectrum(Canvas canvas, Paint paint, int size) {
         int bars = size >= 25 ? 6 : 3;
         int barW = size / bars;
+        int totalW = bars * barW;
+        int startX = (size - totalW) / 2;
 
         for (int i = 0; i < bars; i++) {
             float band = mSmoothBands[mapBand(i, bars)];
             // Boost so even moderate levels read as bright.
             float boosted = Math.min(1.0f, 0.15f + band * 1.1f);
-            int h = (int) (boosted * (size - 2));
+            int h = (int) (boosted * size);
             if (h < 1) continue;
 
-            int x = i * barW;
+            int x = startX + i * barW;
             int y = size - h;
-            canvas.drawRect(x, y, x + barW - 1, size, paint);
+            canvas.drawRect(x, y, x + barW, size, paint);
         }
     }
 
@@ -118,33 +120,37 @@ public class MusicVisualsEngine {
         //  - Dim mirrored reflection for depth
         //  - Brightness varies along the wave (peaks are brightest)
         //  - Beat-reactive "glow" dots at the zero-crossings
+        int b = Color.red(paint.getColor());
         int cy = size / 2;
         float maxAmp = size / 2.0f - 3.0f;
         float amp = maxAmp * (0.15f + 0.85f * mSmoothBeat);
         float k = (float) (2.0 * Math.PI / size) * 2.0f;
-        float phase = System.currentTimeMillis() / 1000.0f * 3.0f;
+        float phase = ((System.currentTimeMillis() % 60000) / 1000.0f) * 3.0f;
 
-        // Dim center reference line.
+        // Dim center reference line (brightness-scaled).
         Paint linePaint = new Paint();
         linePaint.setAntiAlias(false);
         linePaint.setFilterBitmap(false);
         linePaint.setDither(false);
-        linePaint.setColor(Color.argb(255, 40, 40, 40));
+        int lineLevel = b * 40 / 255;
+        linePaint.setColor(Color.argb(255, lineLevel, lineLevel, lineLevel));
         canvas.drawRect(0, cy, size, cy + 1, linePaint);
 
-        // Dim reflection paint.
+        // Dim reflection paint (brightness-scaled).
         Paint dim = new Paint();
         dim.setAntiAlias(false);
         dim.setFilterBitmap(false);
         dim.setDither(false);
-        dim.setColor(Color.argb(255, 60, 60, 60));
+        int dimLevel = b * 60 / 255;
+        dim.setColor(Color.argb(255, dimLevel, dimLevel, dimLevel));
 
-        // Mid-brightness paint for wave body.
+        // Mid-brightness paint for wave body (brightness-scaled).
         Paint mid = new Paint();
         mid.setAntiAlias(false);
         mid.setFilterBitmap(false);
         mid.setDither(false);
-        mid.setColor(Color.argb(255, 120, 120, 120));
+        int midLevel = b * 120 / 255;
+        mid.setColor(Color.argb(255, midLevel, midLevel, midLevel));
 
         int thickness = size >= 25 ? 2 : 1;
 
@@ -154,21 +160,23 @@ public class MusicVisualsEngine {
             float yf = cy + amp * s;
             int y = Math.round(yf);
 
+            // Dim mirrored reflection (drawn first so primary wave overdraws it).
+            int y2 = Math.round(cy - amp * s);
+            if (y2 != y) {
+                plotClamped(canvas, dim, x, y2, size);
+            }
+
             // Bright primary wave (2px thick on 25x25).
             plotClamped(canvas, paint, x, y, size);
             if (thickness > 1) {
                 plotClamped(canvas, mid, x, y - 1, size);
                 plotClamped(canvas, mid, x, y + 1, size);
             }
-
-            // Dim mirrored reflection.
-            int y2 = Math.round(cy - amp * s);
-            plotClamped(canvas, dim, x, y2, size);
         }
 
-        // Beat-reactive glow dots at wave peaks (zero-crossing of derivative).
+        // Beat-reactive glow dots at wave peaks (brightness-scaled).
         if (mSmoothBeat > 0.3f) {
-            int glowLevel = Math.min(255, (int) (255 * mSmoothBeat));
+            int glowLevel = Math.min(255, (int) (b * mSmoothBeat));
             Paint glow = new Paint();
             glow.setAntiAlias(false);
             glow.setFilterBitmap(false);
@@ -195,17 +203,18 @@ public class MusicVisualsEngine {
 
     private void renderRain(Canvas canvas, Paint paint, int size) {
         float scale = size / 25.0f;
-        // Bright heads with a dim trailing streak, so rain looks lively and
-        // distinct from the Matrix Waterfall toy.
+        int b = Color.red(paint.getColor());
+        // Bright heads with a dim trailing streak (brightness-scaled).
         Paint trail = new Paint();
         trail.setAntiAlias(false);
         trail.setFilterBitmap(false);
         trail.setDither(false);
-        trail.setColor(Color.argb(255, 80, 80, 80));
+        int trailLevel = b * 80 / 255;
+        trail.setColor(Color.argb(255, trailLevel, trailLevel, trailLevel));
 
         for (Drop drop : mDrops) {
             int ds = Math.max(1, (int) (drop.size * scale));
-            int x = (int) (drop.x * scale) - ds / 2;
+            int x = Math.max(0, Math.min(size - ds, (int) (drop.x * scale) - ds / 2));
             int y = (int) (drop.y * scale);
             // Trail above the head.
             for (int i = 1; i <= drop.length; i++) {

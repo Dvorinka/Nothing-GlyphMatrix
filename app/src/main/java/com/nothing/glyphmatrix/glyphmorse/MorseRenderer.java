@@ -140,6 +140,20 @@ public class MorseRenderer {
             if (i < pattern.length() - 1) totalW += gap;
         }
 
+        // Scale down if the legend overflows the matrix.
+        if (totalW > size - 2) {
+            float s = (float) (size - 2) / totalW;
+            dotSide = Math.max(1, (int) (dotSide * s));
+            dashLen = Math.max(2, (int) (dashLen * s));
+            dashH = Math.max(1, (int) (dashH * s));
+            gap = Math.max(1, (int) (gap * s));
+            totalW = 0;
+            for (int i = 0; i < pattern.length(); i++) {
+                totalW += (pattern.charAt(i) == '-') ? dashLen : dotSide;
+                if (i < pattern.length() - 1) totalW += gap;
+            }
+        }
+
         int x = (size - totalW) / 2;
         int y = 2;
         int dim = Math.max(0, Math.min(255, (int) (brightness * 0.25f)));

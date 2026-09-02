@@ -160,6 +160,10 @@ public class StocksRenderer {
         int availH = size - (size >= 25 ? 3 : 0);
         int availW = size;
 
+        // Limit charCount to what fits at scaleX >= 1.
+        int maxChars = availW / CHAR_W;
+        if (charCount > maxChars) charCount = maxChars;
+
         // Scale X: fit all characters within availW. No gaps between chars.
         int scaleX = availW / (charCount * CHAR_W);
         if (scaleX < 1) scaleX = 1;
@@ -173,7 +177,7 @@ public class StocksRenderer {
         int totalW = charCount * CHAR_W * scaleX;
         int totalH = CHAR_H * scaleY;
         int startX = (size - totalW) / 2;
-        int startY = (availH - totalH) / 2;
+        int startY = Math.round((availH - totalH) / 2.0f);
 
         int x = startX;
         for (int i = 0; i < charCount; i++) {
@@ -196,10 +200,14 @@ public class StocksRenderer {
         int[] arrow = stock.up ? ARROW_UP : ARROW_DOWN;
 
         int availH = size - (size >= 25 ? 3 : 0);
-        int availW = size;
+        // Reserve space for the arrow (3px + 1px gap) on the right.
+        int availW = size - 4;
 
-        // Scale to fit just the price digits (no arrow in the width calc).
+        // Limit price chars to what fits at scaleX >= 1.
         int priceChars = price.length();
+        int maxChars = availW / CHAR_W;
+        if (priceChars > maxChars) priceChars = maxChars;
+
         int scaleX = availW / (priceChars * CHAR_W);
         if (scaleX < 1) scaleX = 1;
 
@@ -209,12 +217,12 @@ public class StocksRenderer {
 
         int totalW = priceChars * CHAR_W * scaleX;
         int totalH = CHAR_H * scaleY;
-        int startX = (size - totalW) / 2;
-        int startY = (availH - totalH) / 2;
+        int startX = (availW - totalW) / 2;
+        int startY = Math.round((availH - totalH) / 2.0f);
 
         // Draw price digits.
         int x = startX;
-        for (int i = 0; i < price.length(); i++) {
+        for (int i = 0; i < priceChars; i++) {
             char c = price.charAt(i);
             if (c >= '0' && c <= '9') {
                 drawGlyphScaled(canvas, paint, DIGITS[c - '0'], x, startY, scaleX, scaleY);
@@ -260,8 +268,9 @@ public class StocksRenderer {
         int totalW = dots * dotSize + (dots - 1) * gap;
         int x = (size - totalW) / 2;
         int y = size - 2;
+        int activeDot = mCurrentStock % dots;
         for (int i = 0; i < dots; i++) {
-            int level = (i == mCurrentStock) ? b : (b * 20 / 100);
+            int level = (i == activeDot) ? b : (b * 20 / 100);
             Paint p = new Paint();
             p.setAntiAlias(false);
             p.setDither(false);

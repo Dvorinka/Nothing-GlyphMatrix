@@ -107,9 +107,9 @@ public class TDBootRenderer {
                 drawCursor(canvas, paint, size, scale, mStep % 2 == 0);
                 break;
             case TYPE_D:
-                drawLetter(canvas, paint, FONT_T, size, scale, getTextStartX(size, scale, 1));
+                drawLetter(canvas, paint, FONT_T, size, scale, getTextStartX(size, scale, 2));
                 drawLetter(canvas, paint, FONT_D, size, scale,
-                        getTextStartX(size, scale, 1) + (FONT_T[0].length + 1) * scale);
+                        getTextStartX(size, scale, 2) + (FONT_T[0].length + 1) * scale);
                 drawCursor(canvas, paint, size, scale, mStep % 2 == 0);
                 break;
             case BRACKETS:
@@ -128,7 +128,7 @@ public class TDBootRenderer {
                     mPulseStep = (mPulseStep + 1) % 12;
                 }
                 if (scene == Scene.FADEOUT) {
-                    mFadeStep = Math.min(3, mFadeStep + 1);
+                    mFadeStep = Math.min(11, mFadeStep + 1);
                 }
                 break;
         }
@@ -153,11 +153,11 @@ public class TDBootRenderer {
     private float getSceneMultiplier() {
         Scene scene = getScene();
         if (scene == Scene.PULSE) {
-            float p = mPulseStep / 12.0f;
+            float p = mPulseStep / 11.0f;
             return 0.5f + 0.5f * (float) Math.sin(p * Math.PI);
         }
         if (scene == Scene.FADEOUT) {
-            return 1.0f - (mFadeStep / 4.0f);
+            return 1.0f - (mFadeStep / 11.0f);
         }
         return 1.0f;
     }
@@ -231,7 +231,7 @@ public class TDBootRenderer {
                 if (letter[row][col] == 1) {
                     int px = x + col * scale;
                     int py = y + row * scale;
-                    if (px >= 0 && px < size && py >= 0 && py < size) {
+                    if (px >= 0 && px + scale <= size && py >= 0 && py + scale <= size) {
                         canvas.drawRect(px, py, px + scale, py + scale, paint);
                     }
                 }
@@ -245,13 +245,16 @@ public class TDBootRenderer {
         int cursorW = scale * 2;
         int startX;
         if (getScene() == Scene.TYPE_D) {
+            // Cursor after TD.
+            startX = getTextStartX(size, scale, 2) + (FONT_T[0].length + 1 + FONT_D[0].length) * scale;
+        } else if (getScene() == Scene.TYPE_T) {
             // Cursor after T.
-            startX = getTextStartX(size, scale, 1) + (FONT_T[0].length + 1) * scale;
+            startX = getTextStartX(size, scale, 1) + FONT_T[0].length * scale;
         } else if (getScene().ordinal() >= Scene.BRACKETS.ordinal()) {
             // Cursor after TD.
             startX = getTextStartX(size, scale, 2) + (FONT_T[0].length + 1 + FONT_D[0].length) * scale;
         } else {
-            // Cursor before T.
+            // Cursor before T (CURSOR scene).
             startX = getTextStartX(size, scale, 1);
         }
 
@@ -268,22 +271,19 @@ public class TDBootRenderer {
 
         int stepInProgress = mStep - 10;
         int totalSteps = 12;
-        int fill = Math.min(barW, (stepInProgress * barW) / totalSteps);
+        int fill = Math.min(barW, ((stepInProgress + 1) * barW) / totalSteps);
 
         if (barH >= 3) {
             // Hollow bar with 1px border on 25x25.
             canvas.drawRect(startX, startY, startX + barW, startY + barH, paint);
-            if (fill > 0) {
-                int innerX = startX + 1;
-                int innerY = startY + 1;
-                int innerW = barW - 2;
-                int innerH = barH - 2;
-                int fillW = Math.min(fill, innerW);
-                if (fillW < innerW) {
-                    canvas.drawRect(innerX + fillW, innerY, innerX + innerW, innerY + innerH,
-                            getBlackPaint());
-                }
-            }
+            // Always draw the black "unfilled" inner rectangle.
+            int innerX = startX + 1;
+            int innerY = startY + 1;
+            int innerW = barW - 2;
+            int innerH = barH - 2;
+            int fillW = Math.min(fill, innerW);
+            canvas.drawRect(innerX + fillW, innerY, innerX + innerW, innerY + innerH,
+                    getBlackPaint());
         } else {
             // Solid bar on 13x13.
             canvas.drawRect(startX, startY, startX + fill, startY + barH, paint);
@@ -345,10 +345,12 @@ public class TDBootRenderer {
             int ds = Math.max(1, d.size);
             int x = d.x;
             int y = (int) d.y;
-            canvas.drawRect(x, y, x + ds, y + ds, rainPaint);
+            if (y >= 0 && y < size) {
+                canvas.drawRect(x, y, x + ds, y + ds, rainPaint);
+            }
             for (int i = 1; i < d.length; i++) {
                 int ty = y - i;
-                if (ty >= 0) {
+                if (ty >= 0 && ty < size) {
                     canvas.drawRect(x, ty, x + ds, ty + ds, rainPaint);
                 }
             }
