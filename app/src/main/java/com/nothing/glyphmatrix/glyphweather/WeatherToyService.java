@@ -148,8 +148,6 @@ public class WeatherToyService extends Service {
     }
 
     private void fetchWeather() {
-        double latitude = LocationStore.getLatitude(this);
-        double longitude = LocationStore.getLongitude(this);
         boolean celsius = LocationStore.isUnitCelsius(this);
         String city = LocationStore.getCity(this);
 
@@ -158,6 +156,29 @@ public class WeatherToyService extends Service {
             mWeatherState.data = WeatherData.loading();
         }
 
+        // If location permission is granted, use the device's GPS location.
+        // Otherwise fall back to the last saved manual location.
+        if (LocationProvider.hasPermission(this)) {
+            LocationProvider.getCurrentLocation(this, location -> {
+                if (location != null) {
+                    double lat = location.getLatitude();
+                    double lon = location.getLongitude();
+                    LocationStore.save(this, lat, lon);
+                    LocationStore.saveCity(this, "");
+                    doFetch(lat, lon, celsius, "");
+                } else {
+                    // GPS unavailable — use saved location.
+                    doFetch(LocationStore.getLatitude(this),
+                            LocationStore.getLongitude(this), celsius, city);
+                }
+            });
+        } else {
+            doFetch(LocationStore.getLatitude(this),
+                    LocationStore.getLongitude(this), celsius, city);
+        }
+    }
+
+    private void doFetch(double latitude, double longitude, boolean celsius, String city) {
         WeatherFetcher.fetchAsync(latitude, longitude, celsius, city, data -> {
             synchronized (mLock) {
                 mWeatherState.data = data;

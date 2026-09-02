@@ -108,6 +108,15 @@
             android:layout_marginBottom="8dp" />
 
         <Button
+            android:id="@+id/use_gps"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/weather_use_gps"
+            android:backgroundTint="@color/glyph_yellow"
+            android:textColor="@color/black"
+            android:layout_marginBottom="8dp" />
+
+        <Button
             android:id="@+id/toggle_unit"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

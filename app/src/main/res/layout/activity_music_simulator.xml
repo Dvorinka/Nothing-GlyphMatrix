@@ -110,7 +110,7 @@
             android:id="@+id/grant_permission"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/callstatus_grant_permission"
+            android:text="@string/music_grant_permission"
             android:backgroundTint="@color/glyph_yellow"
             android:textColor="@color/black"
             android:layout_marginBottom="16dp" />

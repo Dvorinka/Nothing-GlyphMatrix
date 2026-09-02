@@ -15,10 +15,8 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.nothing.glyphmatrix.glyphbreathing.BreathingSimulatorActivity;
-import com.nothing.glyphmatrix.callstatus.CallStatusSimulatorActivity;
 import com.nothing.glyphmatrix.glypheyes.EyesSimulatorActivity;
 import com.nothing.glyphmatrix.glyphmorse.MorseSimulatorActivity;
-import com.nothing.glyphmatrix.glyphstocks.StocksSimulatorActivity;
 import com.nothing.glyphmatrix.glyphweather.WeatherSimulatorActivity;
 import com.nothing.glyphmatrix.matrixwaterfall.WaterfallSimulatorActivity;
 import com.nothing.glyphmatrix.musicvisualizer.MusicSimulatorActivity;
@@ -34,7 +32,6 @@ public class MainActivity extends AppCompatActivity {
 
     private static final ToyEntry[] TOYS = {
         new ToyEntry("Wattage", "Live charging wattage with lightning bolt", WattageSimulatorActivity.class, R.drawable.toy_preview_wattage),
-        new ToyEntry("Call Status", "Calling phone animation → BUSY sign", CallStatusSimulatorActivity.class, R.drawable.toy_preview_callstatus),
         new ToyEntry("Music Visualizer", "Music-reactive spectrum, wave & rain", MusicSimulatorActivity.class, R.drawable.toy_preview_music),
         new ToyEntry("Eyes", "Playful eyes that look around and blink", EyesSimulatorActivity.class, R.drawable.toy_preview_eyes),
         new ToyEntry("TD Boot", "Developer boot sequence with code rain", TDBootSimulatorActivity.class, R.drawable.toy_preview_tdboot),
@@ -42,7 +39,6 @@ public class MainActivity extends AppCompatActivity {
         new ToyEntry("Morse", "Flashes a message in Morse code", MorseSimulatorActivity.class, R.drawable.toy_preview_morse),
         new ToyEntry("Breathing", "Calming breathing ring", BreathingSimulatorActivity.class, R.drawable.toy_preview_breathing),
         new ToyEntry("Waterfall", "Matrix-style falling dot rain", WaterfallSimulatorActivity.class, R.drawable.toy_preview_waterfall),
-        new ToyEntry("Stocks", "Stock tickers with live prices", StocksSimulatorActivity.class, R.drawable.toy_preview_stocks),
     };
 
     @Override

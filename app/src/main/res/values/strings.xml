@@ -1,7 +1,7 @@
 <resources>
     <!-- App -->
     <string name="app_name">Nothing Glyph</string>
-    <string name="launcher_subtitle">10 Glyph Toys for Nothing Phone</string>
+    <string name="launcher_subtitle">8 Glyph Toys for Nothing Phone</string>
 
     <!-- Shared strings -->
     <string name="open_toys_manager">Activate Glyph Toys</string>
@@ -12,7 +12,6 @@
 
     <!-- Toy names (for manifest metadata) -->
     <string name="toy_name_wattage">Wattage</string>
-    <string name="toy_name_callstatus">Call Status</string>
     <string name="toy_name_music">Music Visualizer</string>
     <string name="toy_name_eyes">Eyes</string>
     <string name="toy_name_tdboot">TD Boot</string>
@@ -20,11 +19,9 @@
     <string name="toy_name_morse">Morse</string>
     <string name="toy_name_breathing">Breathe</string>
     <string name="toy_name_waterfall">Waterfall</string>
-    <string name="toy_name_stocks">Stocks</string>
 
     <!-- Toy summaries (for manifest metadata) -->
     <string name="toy_summary_wattage">Live charging wattage on the Glyph Matrix.</string>
-    <string name="toy_summary_callstatus">A calling phone animation that transitions to a BUSY sign.</string>
     <string name="toy_summary_music">Your music, as a living dot-matrix light show. Three styles.</string>
     <string name="toy_summary_eyes">Playful cartoon eyes that look left, right, and blink.</string>
     <string name="toy_summary_tdboot">A developer-style boot sequence with code rain, progress bar, and a pulsing TD logo.</string>
@@ -32,24 +29,12 @@
     <string name="toy_summary_morse">Flashes a short text message in Morse code on the Glyph Matrix.</string>
     <string name="toy_summary_breathing">A calming breathing ring for the Glyph Matrix.</string>
     <string name="toy_summary_waterfall">Matrix-style digital rain on the Glyph Matrix.</string>
-    <string name="toy_summary_stocks">Top 10 stock tickers with live prices on the Glyph Matrix.</string>
 
     <!-- Wattage -->
     <string name="wattage_simulator_hint">Local simulator. The black square below is what the Glyph Matrix would display.</string>
     <string name="wattage_slider_hint">Drag the slider to simulate different charging wattages.</string>
     <string name="wattage_use_simulation">Using simulation</string>
     <string name="wattage_use_real_battery">Using real battery</string>
-
-    <!-- Call Status -->
-    <string name="callstatus_simulator_hint">Local simulator. The black square below is what the Glyph Matrix would display.</string>
-    <string name="callstatus_state_idle">Idle</string>
-    <string name="callstatus_state_calling">Calling</string>
-    <string name="callstatus_state_busy">Busy</string>
-    <string name="callstatus_use_real_call_state">Using real call state</string>
-    <string name="callstatus_use_simulation">Using simulation</string>
-    <string name="callstatus_grant_permission">Grant phone state permission</string>
-    <string name="callstatus_permission_rationale">Reading call state lets the toy switch between the calling phone and the BUSY sign automatically.</string>
-    <string name="callstatus_permission_denied">Call-state permission was denied. The simulator still works, but the toy cannot react to real calls.</string>
 
     <!-- Music Visualizer -->
     <string name="music_simulator_hint">Local simulator. Play music or switch to demo to see the matrix react.</string>
@@ -119,10 +104,9 @@
     <string name="waterfall_density_button">Density: %1$s</string>
     <string name="waterfall_long_press_hint">Long press the preview or the Glyph button to change density.</string>
 
-    <!-- Stocks -->
-    <string name="stocks_simulator_hint">Local simulator. The black square below is what the Glyph Matrix would display.</string>
-    <string name="stocks_fetching">Fetching stock data…</string>
-    <string name="stocks_error">Stock data unavailable</string>
-    <string name="stocks_updated">Updated</string>
-    <string name="stocks_refresh">Refresh</string>
+    <!-- Weather GPS -->
+    <string name="weather_use_gps">Use current location</string>
+    <string name="weather_gps_off">Manual location</string>
+    <string name="weather_gps_no_permission">Grant location permission to use GPS.</string>
+    <string name="weather_gps_unavailable">Location unavailable. Using saved location.</string>
 </resources>

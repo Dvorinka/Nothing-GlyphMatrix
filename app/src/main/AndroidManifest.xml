@@ -4,7 +4,8 @@
     <uses-permission android:name="com.nothing.ketchum.permission.ENABLE" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
 
@@ -26,7 +27,6 @@
         </activity>
 
         <activity android:name=".wattage.WattageSimulatorActivity" android:exported="false" />
-        <activity android:name=".callstatus.CallStatusSimulatorActivity" android:exported="false" />
         <activity android:name=".musicvisualizer.MusicSimulatorActivity" android:exported="false" />
         <activity android:name=".glypheyes.EyesSimulatorActivity" android:exported="false" />
         <activity android:name=".tdboot.TDBootSimulatorActivity" android:exported="false" />
@@ -34,7 +34,6 @@
         <activity android:name=".glyphmorse.MorseSimulatorActivity" android:exported="false" />
         <activity android:name=".glyphbreathing.BreathingSimulatorActivity" android:exported="false" />
         <activity android:name=".matrixwaterfall.WaterfallSimulatorActivity" android:exported="false" />
-        <activity android:name=".glyphstocks.StocksSimulatorActivity" android:exported="false" />
 
         <!-- Wattage Toy -->
         <service
@@ -46,20 +45,6 @@
             <meta-data android:name="com.nothing.glyph.toy.name" android:resource="@string/toy_name_wattage" />
             <meta-data android:name="com.nothing.glyph.toy.image" android:resource="@drawable/toy_preview_wattage" />
             <meta-data android:name="com.nothing.glyph.toy.summary" android:resource="@string/toy_summary_wattage" />
-            <meta-data android:name="com.nothing.glyph.toy.longpress" android:value="1" />
-            <meta-data android:name="com.nothing.glyph.toy.aod_support" android:value="1" />
-        </service>
-
-        <!-- Call Status Toy -->
-        <service
-            android:name=".callstatus.CallStatusToyService"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="com.nothing.glyph.TOY" />
-            </intent-filter>
-            <meta-data android:name="com.nothing.glyph.toy.name" android:resource="@string/toy_name_callstatus" />
-            <meta-data android:name="com.nothing.glyph.toy.image" android:resource="@drawable/toy_preview_callstatus" />
-            <meta-data android:name="com.nothing.glyph.toy.summary" android:resource="@string/toy_summary_callstatus" />
             <meta-data android:name="com.nothing.glyph.toy.longpress" android:value="1" />
             <meta-data android:name="com.nothing.glyph.toy.aod_support" android:value="1" />
         </service>
@@ -158,20 +143,6 @@
             <meta-data android:name="com.nothing.glyph.toy.name" android:resource="@string/toy_name_waterfall" />
             <meta-data android:name="com.nothing.glyph.toy.image" android:resource="@drawable/toy_preview_waterfall" />
             <meta-data android:name="com.nothing.glyph.toy.summary" android:resource="@string/toy_summary_waterfall" />
-            <meta-data android:name="com.nothing.glyph.toy.longpress" android:value="1" />
-            <meta-data android:name="com.nothing.glyph.toy.aod_support" android:value="1" />
-        </service>
-
-        <!-- Stocks Toy -->
-        <service
-            android:name=".glyphstocks.StocksToyService"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="com.nothing.glyph.TOY" />
-            </intent-filter>
-            <meta-data android:name="com.nothing.glyph.toy.name" android:resource="@string/toy_name_stocks" />
-            <meta-data android:name="com.nothing.glyph.toy.image" android:resource="@drawable/toy_preview_stocks" />
-            <meta-data android:name="com.nothing.glyph.toy.summary" android:resource="@string/toy_summary_stocks" />
             <meta-data android:name="com.nothing.glyph.toy.longpress" android:value="1" />
             <meta-data android:name="com.nothing.glyph.toy.aod_support" android:value="1" />
         </service>

@@ -11,12 +11,10 @@ import java.util.Locale;
  * Renders a wattage value as a square dot-matrix bitmap that fits the target
  * Glyph Matrix size (25x25 for Phone (3), 13x13 for Phone (4a) Pro).
  *
- * Layout: lightning bolt on the left, number on the right, and a small "W"
- * centered underneath the number (25x25 only; 13x13 uses a compact bolt
- * without the "W" to fit the smaller matrix).
- *
- * The lightning bolt animates by painting out from top to bottom, then
- * painting back in. The number and the "W" are always solid.
+ * Layout: a clean classic lightning bolt on the left, the wattage number on
+ * the right. The bolt animates by "striking" from top to bottom over a few
+ * frames, then stays fully lit. No unit label — the bolt itself communicates
+ * "charging/power".
  */
 public class WattageRenderer {
 
@@ -38,60 +36,49 @@ public class WattageRenderer {
     private static final int CHAR_H = 5;
     private static final int DIGIT_GAP = 1;
 
-    // Small 5x3 dot pattern for the "W" unit.
-    private static final int[][] W_PATTERN = {
-            {1, 0, 0, 0, 1},
-            {1, 0, 1, 0, 1},
-            {0, 1, 0, 1, 0},
+    // Classic lightning bolt, 5 wide x 11 tall.
+    // Top-right corner down to a kink in the middle, then sharp angle to
+    // bottom-left point. Filled so it reads clearly at small sizes.
+    //        ##
+    //       ###
+    //      ####
+    //     ####
+    //    ####
+    //   #######
+    //   ####
+    //  ###
+    //  ##
+    // #
+    //#
+    private static final int[][] BOLT = {
+            {0, 0, 0, 1, 1},
+            {0, 0, 1, 1, 1},
+            {0, 1, 1, 1, 1},
+            {0, 1, 1, 1, 0},
+            {1, 1, 1, 1, 0},
+            {1, 1, 1, 1, 1},
+            {1, 1, 1, 1, 0},
+            {1, 1, 1, 0, 0},
+            {1, 1, 0, 0, 0},
+            {1, 0, 0, 0, 0},
+            {0, 0, 0, 0, 0},
     };
+    private static final int BOLT_W = 5;
+    private static final int BOLT_H = 11;
 
-    private static final int W_W = 5;
-    private static final int W_H = 3;
-
-    // 7x11 classic lightning bolt: starts top-right, zigzags down-left to a
-    // middle kink, then down-right to the bottom point. Filled body makes it
-    // read clearly as a lightning bolt at small sizes.
-    private static final int[][] LIGHTNING_PATTERN = {
-            {0, 0, 0, 1, 1, 0, 0},
-            {0, 0, 0, 1, 1, 1, 0},
-            {0, 0, 0, 0, 1, 1, 0},
-            {0, 0, 0, 0, 1, 1, 0},
-            {1, 1, 1, 1, 1, 0, 0},
-            {1, 1, 1, 0, 0, 0, 0},
-            {0, 1, 1, 0, 0, 0, 0},
-            {0, 0, 1, 1, 0, 0, 0},
-            {0, 0, 0, 1, 1, 0, 0},
-            {0, 0, 0, 0, 1, 1, 0},
-            {0, 0, 0, 0, 1, 0, 0},
-    };
-
-    private static final int LIGHTNING_W = 7;
-    private static final int LIGHTNING_H = 11;
-
-    // Compact 3x5 lightning bolt for small (13x13) matrices.
-    private static final int[][] COMPACT_BOLT = {
-            {0, 1, 1},
-            {1, 1, 0},
-            {1, 1, 1},
-            {0, 1, 1},
-            {0, 0, 1},
-    };
-    private static final int COMPACT_BOLT_W = 3;
-    private static final int COMPACT_BOLT_H = 5;
-
-    // One blank pixel column between the number and the lightning, and between rows.
+    // One blank pixel column between the number and the bolt.
     private static final int GAP_CELLS = 1;
 
-    private int mLightningFrame = 0;
-    private static final int LIGHTNING_CYCLE = 16;
+    private int mBoltFrame = 0;
+    private static final int BOLT_CYCLE = 16;
 
     /**
-     * Call once per update tick to advance the lightning animation. The bolt
-     * "strikes" from top to bottom over a few frames, then stays fully lit for
-     * the rest of the cycle so it remains clearly recognizable.
+     * Call once per update tick to advance the bolt animation. The bolt
+     * "strikes" from top to bottom over a few frames, then stays fully lit
+     * for the rest of the cycle so it remains clearly recognizable.
      */
     public void advance() {
-        mLightningFrame = (mLightningFrame + 1) % LIGHTNING_CYCLE;
+        mBoltFrame = (mBoltFrame + 1) % BOLT_CYCLE;
     }
 
     /**
@@ -115,11 +102,7 @@ public class WattageRenderer {
         paint.setFilterBitmap(false);
         paint.setColor(Color.argb(255, b, b, b));
 
-        if (size < 25) {
-            renderCompact(canvas, paint, number, digitCount, size);
-        } else {
-            renderFull(canvas, paint, number, digitCount, size);
-        }
+        renderLayout(canvas, paint, number, digitCount, size);
 
         return bitmap;
     }
@@ -129,67 +112,49 @@ public class WattageRenderer {
     }
 
     /**
-     * Compact layout for 13x13: small bolt + number, no "W" unit.
+     * Unified layout for both 25x25 and 13x13: bolt on the left, number on
+     * the right, vertically centered. The scale is computed to fit both
+     * dimensions. On 13x13 the bolt is naturally smaller.
      */
-    private void renderCompact(Canvas canvas, Paint paint, String number, int digitCount, int size) {
+    private void renderLayout(Canvas canvas, Paint paint, String number,
+                              int digitCount, int size) {
         int numberWidthCells = digitCount * CHAR_W + (digitCount - 1) * DIGIT_GAP;
-        int totalWidthCells = COMPACT_BOLT_W + GAP_CELLS + numberWidthCells;
-        int totalHeightCells = Math.max(COMPACT_BOLT_H, CHAR_H);
+        int totalWidthCells = BOLT_W + GAP_CELLS + numberWidthCells;
+        int totalHeightCells = Math.max(BOLT_H, CHAR_H);
 
+        // Scale to fit both width and height.
         int scale = Math.max(1, Math.min(size / totalWidthCells, size / totalHeightCells));
+
+        // If the layout doesn't fit at scale 1, drop trailing digits from the
+        // number (rare on 13x13 with 3-digit wattage).
+        while (scale < 1 && digitCount > 1) {
+            digitCount--;
+            number = number.substring(0, digitCount);
+            numberWidthCells = digitCount * CHAR_W + (digitCount - 1) * DIGIT_GAP;
+            totalWidthCells = BOLT_W + GAP_CELLS + numberWidthCells;
+            scale = Math.max(1, Math.min(size / totalWidthCells, size / totalHeightCells));
+        }
+
         int totalW = totalWidthCells * scale;
         int totalH = totalHeightCells * scale;
         int startX = (size - totalW) / 2;
         int startY = (size - totalH) / 2;
 
-        // Draw compact bolt on the left.
-        drawCompactBolt(canvas, paint, startX, startY, scale);
+        // Draw bolt on the left, vertically centered in the layout.
+        int boltY = startY + ((totalHeightCells - BOLT_H) / 2) * scale;
+        drawBolt(canvas, paint, startX, boltY, scale);
 
         // Draw number to the right of bolt, vertically centered.
-        int numberX = startX + (COMPACT_BOLT_W + GAP_CELLS) * scale;
-        int numberY = startY + (totalHeightCells - CHAR_H) / 2 * scale;
+        int numberX = startX + (BOLT_W + GAP_CELLS) * scale;
+        int numberY = startY + ((totalHeightCells - CHAR_H) / 2) * scale;
         int x = numberX;
-        for (char c : number.toCharArray()) {
+        for (int i = 0; i < digitCount; i++) {
+            char c = number.charAt(i);
             if (c >= '0' && c <= '9') {
                 drawDigit(canvas, paint, c - '0', x, numberY, scale);
                 x += (CHAR_W + DIGIT_GAP) * scale;
             }
         }
-    }
-
-    /**
-     * Full layout for 25x25: large bolt + number + "W" unit underneath.
-     */
-    private void renderFull(Canvas canvas, Paint paint, String number, int digitCount, int size) {
-        int numberWidthCells = digitCount * CHAR_W + (digitCount - 1) * DIGIT_GAP;
-        int totalWidthCells = LIGHTNING_W + GAP_CELLS + numberWidthCells;
-        int totalHeightCells = LIGHTNING_H + GAP_CELLS + W_H;
-
-        int scale = Math.max(1, Math.min(size / totalWidthCells, size / totalHeightCells));
-        int totalW = totalWidthCells * scale;
-        int totalH = totalHeightCells * scale;
-        int startX = (size - totalW) / 2;
-        int startY = (size - totalH) / 2;
-
-        // Draw the lightning bolt on the left, vertically centered in the full layout.
-        drawLightning(canvas, paint, startX, startY, scale);
-
-        // Draw the number to the right of the bolt, vertically centered with the bolt.
-        int numberX = startX + (LIGHTNING_W + GAP_CELLS) * scale;
-        int numberY = startY + ((LIGHTNING_H - CHAR_H) / 2) * scale;
-        int x = numberX;
-        for (char c : number.toCharArray()) {
-            if (c >= '0' && c <= '9') {
-                drawDigit(canvas, paint, c - '0', x, numberY, scale);
-                x += (CHAR_W + DIGIT_GAP) * scale;
-            }
-        }
-
-        // Center the small "W" underneath the number, clamped to bitmap bounds.
-        int wX = Math.max(0, Math.min(size - W_W * scale,
-                numberX + (numberWidthCells * scale - W_W * scale) / 2));
-        int wY = startY + (LIGHTNING_H + GAP_CELLS) * scale;
-        drawW(canvas, paint, wX, wY, scale);
     }
 
     private String formatWatts(double watts, int size) {
@@ -217,60 +182,21 @@ public class WattageRenderer {
         }
     }
 
-    private void drawW(Canvas canvas, Paint paint, int x, int y, int scale) {
-        for (int row = 0; row < W_PATTERN.length; row++) {
-            for (int col = 0; col < W_PATTERN[row].length; col++) {
-                if (W_PATTERN[row][col] == 1) {
-                    canvas.drawRect(
-                            x + col * scale,
-                            y + row * scale,
-                            x + (col + 1) * scale,
-                            y + (row + 1) * scale,
-                            paint
-                    );
-                }
-            }
-        }
-    }
-
-    private void drawCompactBolt(Canvas canvas, Paint paint, int x, int y, int scale) {
+    private void drawBolt(Canvas canvas, Paint paint, int x, int y, int scale) {
+        // The bolt "strikes" from top to bottom quickly (a few rows per frame
+        // over the first 3 frames), then stays fully lit for the rest of the
+        // cycle so it remains clearly recognizable the large majority of the
+        // time.
         int rowsToShow;
-        if (mLightningFrame < 3) {
-            rowsToShow = (mLightningFrame + 1) * 2;
-            if (rowsToShow > COMPACT_BOLT_H) rowsToShow = COMPACT_BOLT_H;
+        if (mBoltFrame < 3) {
+            rowsToShow = (mBoltFrame + 1) * 4;
+            if (rowsToShow > BOLT_H) rowsToShow = BOLT_H;
         } else {
-            rowsToShow = COMPACT_BOLT_H;
-        }
-        for (int row = 0; row < rowsToShow; row++) {
-            int[] patternRow = COMPACT_BOLT[row];
-            for (int col = 0; col < patternRow.length; col++) {
-                if (patternRow[col] == 1) {
-                    canvas.drawRect(
-                            x + col * scale,
-                            y + row * scale,
-                            x + (col + 1) * scale,
-                            y + (row + 1) * scale,
-                            paint
-                    );
-                }
-            }
-        }
-    }
-
-    private void drawLightning(Canvas canvas, Paint paint, int x, int y, int scale) {
-        // The bolt "strikes" from top to bottom quickly (two rows per frame over
-        // the first few frames), then stays fully lit for the rest of the cycle
-        // so it remains clearly recognizable the large majority of the time.
-        int rowsToShow;
-        if (mLightningFrame < 3) {
-            rowsToShow = (mLightningFrame + 1) * 2;
-            if (rowsToShow > LIGHTNING_H) rowsToShow = LIGHTNING_H;
-        } else {
-            rowsToShow = LIGHTNING_H;
+            rowsToShow = BOLT_H;
         }
 
         for (int row = 0; row < rowsToShow; row++) {
-            int[] patternRow = LIGHTNING_PATTERN[row];
+            int[] patternRow = BOLT[row];
             for (int col = 0; col < patternRow.length; col++) {
                 if (patternRow[col] == 1) {
                     canvas.drawRect(

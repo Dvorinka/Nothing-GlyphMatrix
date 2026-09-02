@@ -2,9 +2,12 @@ package com.nothing.glyphmatrix.glyphweather;
 import com.nothing.glyphmatrix.R;
 import com.nothing.glyphmatrix.common.MatrixSimulationView;
 
+import android.Manifest;
 import android.content.ComponentName;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
+import android.location.Location;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -15,7 +18,11 @@ import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.ActivityResultCallback;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -40,6 +47,7 @@ public class WeatherSimulatorActivity extends AppCompatActivity {
     private EditText mCityInput;
     private Button mSaveButton;
     private Button mFetchButton;
+    private Button mUseGpsButton;
     private Button mUnitButton;
     private Button mSizeButton;
     private Button mOpenManagerButton;
@@ -48,6 +56,21 @@ public class WeatherSimulatorActivity extends AppCompatActivity {
     private WeatherData mWeatherData = WeatherData.loading();
     private int mMatrixSize = 25;
     private boolean mUnitCelsius = true;
+
+    private final ActivityResultLauncher<String[]> mLocationPermissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(),
+                    result -> {
+                        Boolean granted = result.get(Manifest.permission.ACCESS_FINE_LOCATION);
+                        if (granted == null) {
+                            granted = result.get(Manifest.permission.ACCESS_COARSE_LOCATION);
+                        }
+                        if (granted != null && granted) {
+                            fetchGpsLocation();
+                        } else {
+                            Toast.makeText(this, R.string.weather_gps_no_permission,
+                                    Toast.LENGTH_LONG).show();
+                        }
+                    });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -60,6 +83,7 @@ public class WeatherSimulatorActivity extends AppCompatActivity {
         mCityInput = findViewById(R.id.city_input);
         mSaveButton = findViewById(R.id.save_location);
         mFetchButton = findViewById(R.id.fetch_now);
+        mUseGpsButton = findViewById(R.id.use_gps);
         mUnitButton = findViewById(R.id.toggle_unit);
         mSizeButton = findViewById(R.id.toggle_size);
         mOpenManagerButton = findViewById(R.id.open_manager);
@@ -74,6 +98,7 @@ public class WeatherSimulatorActivity extends AppCompatActivity {
 
         mSaveButton.setOnClickListener(v -> saveLocation());
         mFetchButton.setOnClickListener(v -> fetchWeatherNow());
+        mUseGpsButton.setOnClickListener(v -> onUseGpsClicked());
 
         mUnitButton.setOnClickListener(v -> {
             mUnitCelsius = !mUnitCelsius;
@@ -175,6 +200,38 @@ public class WeatherSimulatorActivity extends AppCompatActivity {
             mWeatherData = data;
             updateInfoText();
             update();
+        });
+    }
+
+    private void onUseGpsClicked() {
+        if (LocationProvider.hasPermission(this)) {
+            fetchGpsLocation();
+        } else {
+            mLocationPermissionLauncher.launch(new String[]{
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+            });
+        }
+    }
+
+    private void fetchGpsLocation() {
+        mInfoText.setText(R.string.weather_fetching);
+        LocationProvider.getCurrentLocation(this, location -> {
+            if (location == null) {
+                Toast.makeText(this, R.string.weather_gps_unavailable,
+                        Toast.LENGTH_LONG).show();
+                updateInfoText();
+                return;
+            }
+            double lat = location.getLatitude();
+            double lon = location.getLongitude();
+            LocationStore.save(this, lat, lon);
+            // Clear the city label so reverse-geocoding fills it in.
+            LocationStore.saveCity(this, "");
+            mLatitudeInput.setText(String.format(Locale.US, "%.4f", lat));
+            mLongitudeInput.setText(String.format(Locale.US, "%.4f", lon));
+            mCityInput.setText("");
+            fetchWeatherNow();
         });
     }
 

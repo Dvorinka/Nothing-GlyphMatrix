@@ -51,7 +51,7 @@ public class MusicSimulatorActivity extends AppCompatActivity {
                 if (granted) {
                     mAudioCapture.start(AudioCapture.Source.PLAYBACK);
                 } else {
-                    Toast.makeText(this, R.string.callstatus_permission_denied, Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, R.string.music_permission_denied, Toast.LENGTH_LONG).show();
                     mAudioCapture.start(AudioCapture.Source.DEMO);
                 }
                 updateSourceLabel();
