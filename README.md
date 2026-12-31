@@ -128,8 +128,10 @@ The GitHub Actions workflow (`.github/workflows/build-apk.yml`) automatically bu
 
 ## License
 
-This project is licensed under the MIT License — see [LICENSE](LICENSE) for details.
+The project's original source code is licensed under the MIT License — see [LICENSE](LICENSE).
+
+This license does **not** cover the proprietary Nothing Glyph Matrix SDK (`sdk/glyph-matrix-sdk-2.0.aar` and `app/libs/glyph-matrix-sdk-2.0.aar`). Those files are © Nothing Technology Limited and are governed by Nothing's Glyph SDK End User License Agreement (see upstream [LICENSE.md](https://github.com/Nothing-Developer-Programme/GlyphMatrix-Developer-Kit/blob/main/LICENSE.md)), which restricts redistribution and commercial use without Nothing's prior written permission. No rights to the SDK are granted by this repository's MIT license.
 
 ## Disclaimer
 
-`sdk/glyph-matrix-sdk-2.0.aar` is a copy of the official Nothing Glyph Matrix SDK. It is included here only to make the project build out of the box; all rights to the SDK remain with Nothing Technology Limited.
+`sdk/glyph-matrix-sdk-2.0.aar` and `app/libs/glyph-matrix-sdk-2.0.aar` are unmodified copies of the official Nothing Glyph Matrix SDK, committed only so the project builds out of the box. Every APK built from this repository includes the SDK. Do not distribute such APKs unless Nothing has given you written permission that covers redistribution.
